@@ -1,26 +1,290 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #000000;
+  --surface: #08080c;
+  --cyan: #00f0ff;
+  --neon: #00ff88;
+  --accent: #7b61ff;
+  --hot: #ff3366;
+  --text: #e8e8ed;
+  --text-muted: rgba(255, 255, 255, 0.5);
+  --card-bg: rgba(255, 255, 255, 0.025);
+  --card-border: rgba(255, 255, 255, 0.07);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-cyan: #00f0ff;
+  --color-neon: #00ff88;
+  --color-accent: #7b61ff;
+  --color-hot: #ff3366;
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/* ── noise overlay ─────────────────────────────────── */
+.noise::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  opacity: 0.02;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── scanlines ─────────────────────────────────────── */
+.scanlines::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.035) 2px,
+    rgba(0, 0, 0, 0.035) 4px
+  );
+}
+
+/* ── grid background (hero) ────────────────────────── */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+/* ── gradient text ─────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(
+    125deg,
+    #e2e8f0 0%,
+    #7dd3fc 28%,
+    #a78bfa 72%,
+    #cbd5e1 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-subtle {
+  background: linear-gradient(135deg, #e8e8ed 0%, #00f0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── glass panel ───────────────────────────────────── */
+.glass {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ── button glow ───────────────────────────────────── */
+.btn-glow {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.09),
+    0 14px 40px -16px rgba(14, 165, 233, 0.35),
+    0 22px 64px -24px rgba(0, 0, 0, 0.6);
+  transition:
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.btn-glow:hover {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.14),
+    0 18px 52px -18px rgba(14, 165, 233, 0.45),
+    0 28px 72px -28px rgba(0, 0, 0, 0.65);
+}
+
+/* ── gradient border (wrapper technique) ───────────── */
+.gradient-border {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.3), transparent 40%, rgba(123, 97, 255, 0.3));
+  padding: 1px;
+}
+
+/* ── hero protocol lane (slow drift, not “ticker” fast marquee) ── */
+.lane-zone {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    #000 10%,
+    #000 90%,
+    transparent 100%
+  );
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+}
+
+@keyframes lane-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.lane-flow {
+  display: flex;
+  width: max-content;
+  animation: lane-scroll 100s linear infinite;
+  will-change: transform;
+}
+
+.hero-protocol-lane:hover .lane-flow {
+  animation-duration: 220s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lane-flow {
+    animation: none;
+    transform: translateX(0);
+  }
+}
+
+/* ── keyframes ─────────────────────────────────────── */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.85; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* ── selection ─────────────────────────────────────── */
+::selection {
+  background: rgba(0, 240, 255, 0.2);
+  color: #fff;
+}
+
+/* ── scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ── BitRedict wordmark (aligned with bitredict-sol/web header & footer) ── */
+@keyframes bitredict-logo-hue {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  25% {
+    filter: hue-rotate(90deg);
+  }
+  50% {
+    filter: hue-rotate(180deg);
+  }
+  75% {
+    filter: hue-rotate(270deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.bitredict-logo-shift {
+  animation: bitredict-logo-hue 8s linear infinite;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bitredict-logo-shift {
+    animation: none;
+  }
+}
+
+/* Next/Image wraps the img in a span — size the mark like the app header */
+header.bitredict-header a[href="#top"]:has(.bitredict-logo-nav) > span {
+  display: inline-flex !important;
+  height: 36px !important;
+  max-height: 36px !important;
+  width: auto !important;
+}
+
+@media (min-width: 768px) {
+  header.bitredict-header a[href="#top"]:has(.bitredict-logo-nav) > span {
+    height: 40px !important;
+    max-height: 40px !important;
+  }
+}
+
+header.bitredict-header .bitredict-logo-nav,
+header.bitredict-header .bitredict-logo-nav img {
+  height: 100% !important;
+  width: auto !important;
+  max-width: 160px !important;
+  object-fit: contain !important;
+}
+
+footer .bitredict-logo-footer,
+footer .bitredict-logo-footer img {
+  height: 44px !important;
+  width: auto !important;
+  max-width: 220px !important;
+  object-fit: contain !important;
+}
+
+@media (min-width: 768px) {
+  footer .bitredict-logo-footer,
+  footer .bitredict-logo-footer img {
+    height: 50px !important;
+  }
 }
