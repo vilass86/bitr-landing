@@ -11,16 +11,21 @@ import {
   BarChart3,
   Globe,
   Lock,
+  Menu,
   Radar,
   Shield,
   TrendingUp,
   Users,
+  X,
   Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { HeroTyping } from "./hero-typing";
+import { HeroProtocolViz } from "./hero-protocol-viz";
 import { DeckCard, StackingDeck } from "./stacking-deck";
 import { MacTitleBar } from "./mac-window";
+import { ScrollDepthSection } from "./scroll-depth-section";
+import { SolutionLiquidityRail } from "./solution-liquidity-rail";
 
 const ParticleField = dynamic(
   () =>
@@ -48,7 +53,7 @@ function MouseSpotlight() {
     const el = ref.current;
     if (!el) return;
     const handler = (e: MouseEvent) => {
-      el.style.background = `radial-gradient(900px circle at ${e.clientX}px ${e.clientY}px, rgba(248,250,252,0.04), transparent 42%)`;
+      el.style.background = `radial-gradient(900px circle at ${e.clientX}px ${e.clientY}px, rgba(248,250,252,0.03), transparent 42%)`;
     };
     window.addEventListener("mousemove", handler);
     return () => window.removeEventListener("mousemove", handler);
@@ -87,13 +92,34 @@ function fade(delay = 0) {
 /* ── NAVBAR ───────────────────────────────────────────── */
 
 function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (menuOpen) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  const navLinks = [
+    { href: "#manifesto", label: "Manifesto" },
+    { href: "#protocol", label: "Protocol" },
+    { href: "#solution", label: "Solution" },
+    { href: "#demo", label: "Demo" },
+    { href: "#metrics", label: "Metrics" },
+    { href: "#features", label: "Features" },
+    { href: "#infrastructure", label: "Architecture" },
+  ] as const;
+
   return (
-    <header className="bitredict-header fixed inset-x-0 top-0 z-[100] border-b border-white/[0.05] bg-black/65 backdrop-blur-2xl">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
+    <header className="bitredict-header fixed inset-x-0 top-0 z-[100] border-b border-[rgba(255,255,255,0.06)] bg-black/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link
           href="#top"
           aria-label="Bitredict home"
-          className="flex shrink-0 items-center outline-none ring-offset-2 ring-offset-black transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+          className="flex min-w-0 shrink-0 items-center outline-none ring-offset-2 ring-offset-black transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:ring-sky-400/40"
+          onClick={() => setMenuOpen(false)}
         >
           <Image
             src="/logo.png"
@@ -104,52 +130,64 @@ function Navbar() {
             priority
           />
         </Link>
-        <nav className="hidden items-center gap-7 text-[13px] text-zinc-500 md:flex">
-          <a
-            href="#protocol"
-            className="transition-colors duration-200 hover:text-white"
-          >
-            Protocol
-          </a>
-          <a
-            href="#solution"
-            className="transition-colors duration-200 hover:text-white"
-          >
-            Solution
-          </a>
-          <a
-            href="#demo"
-            className="transition-colors duration-200 hover:text-white"
-          >
-            Demo
-          </a>
-          <a
-            href="#metrics"
-            className="transition-colors duration-200 hover:text-white"
-          >
-            Metrics
-          </a>
-          <a
-            href="#features"
-            className="transition-colors duration-200 hover:text-white"
-          >
-            Features
-          </a>
-          <a
-            href="#infrastructure"
-            className="transition-colors duration-200 hover:text-white"
-          >
-            Infrastructure
-          </a>
+        <nav className="hidden items-center gap-5 text-[13px] text-zinc-500 lg:flex lg:gap-7">
+          {navLinks.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              className="whitespace-nowrap transition-colors duration-200 hover:text-white"
+            >
+              {l.label}
+            </a>
+          ))}
         </nav>
-        <a
-          href="#launch"
-          className="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-1.5 text-[13px] font-semibold text-zinc-950 btn-glow transition-transform active:scale-[0.98]"
-        >
-          Launch App
-          <ArrowRight size={14} />
-        </a>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <a
+            href="#launch"
+            className="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-3 py-1.5 text-[12px] font-semibold text-zinc-950 btn-glow transition-transform active:scale-[0.98] sm:px-4 sm:text-[13px]"
+          >
+            Launch
+            <ArrowRight size={14} className="opacity-90" aria-hidden />
+          </a>
+          <button
+            type="button"
+            className="grid h-10 w-10 place-items-center rounded-lg border border-[rgba(255,255,255,0.06)] bg-white/[0.03] text-zinc-300 transition hover:border-white/[0.1] hover:text-white lg:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            {menuOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
+          </button>
+        </div>
       </div>
+
+      {menuOpen ? (
+        <div
+          id="mobile-nav"
+          className="fixed inset-x-0 top-14 z-[99] max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-[rgba(255,255,255,0.06)] bg-black/95 px-4 py-5 backdrop-blur-xl lg:hidden"
+        >
+          <nav className="mx-auto flex max-w-md flex-col gap-1">
+            {navLinks.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="rounded-lg px-3 py-3 text-[15px] font-medium text-zinc-300 transition hover:bg-white/[0.05] hover:text-white"
+                onClick={() => setMenuOpen(false)}
+              >
+                {l.label}
+              </a>
+            ))}
+            <a
+              href="#launch"
+              className="mt-3 rounded-lg border border-[rgba(255,255,255,0.06)] px-3 py-3 text-center text-[15px] font-semibold text-white transition hover:bg-white/[0.06]"
+              onClick={() => setMenuOpen(false)}
+            >
+              Launch app
+            </a>
+          </nav>
+        </div>
+      ) : null}
     </header>
   );
 }
@@ -160,134 +198,140 @@ function HeroSection() {
   return (
     <section
       id="top"
-      className="relative flex min-h-[100svh] flex-col items-center justify-center overflow-hidden pb-14 pt-[5.75rem]"
+      className="relative flex min-h-[100svh] flex-col overflow-hidden pb-12 pt-[4.75rem] sm:pb-14 sm:pt-[5.25rem] md:pt-[5.75rem]"
     >
       <div className="absolute inset-0 -z-10 min-h-[100svh]">
         <ParticleField />
       </div>
 
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_100%_70%_at_50%_-25%,rgba(56,189,248,0.14),transparent_52%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_92%_55%_at_50%_12%,rgba(248,250,252,0.06),transparent_48%)]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black via-black/[0.94] to-transparent md:h-[15rem]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_100%_65%_at_50%_-20%,rgba(56,189,248,0.08),transparent_55%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_88%_50%_at_50%_18%,rgba(248,250,252,0.04),transparent_50%)]" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-black via-black/90 to-transparent sm:h-48 md:h-56" />
 
-      <div className="relative z-10 mx-auto flex max-w-5xl flex-1 flex-col items-center justify-center px-6 pt-8 text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 16, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.65 }}
-          className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-white/[0.09] bg-white/[0.04] px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.26em] text-zinc-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-sm"
-        >
-          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_0_5px_rgba(52,211,153,0.09)] ring-2 ring-emerald-500/25" />
-          Live on Solana
-        </motion.div>
-
-        <h1 className="max-w-[18ch] font-sans text-[clamp(3.1rem,9.2vw,7.25rem)] font-semibold leading-[0.93] tracking-[-0.055em] sm:max-w-none">
-          <motion.span
-            initial={{ opacity: 0, y: 20 }}
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.42fr)] lg:gap-12 xl:gap-16">
+        <div className="flex min-w-0 flex-col justify-center text-left lg:py-8">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55 }}
+            className="mb-6 inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-[rgba(255,255,255,0.06)] bg-white/[0.03] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.22em] text-zinc-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] sm:mb-8 sm:px-4 sm:text-[11px] sm:tracking-[0.26em]"
           >
-            Outcome Trading
-          </motion.span>
-          <br />
-          <span className="text-gradient">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400/90 ring-2 ring-emerald-500/20" />
+            <span className="truncate">Liquidity-backed · Solana</span>
+          </motion.div>
+
+          <h1 className="max-w-[16ch] font-sans text-[clamp(2.35rem,10vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.045em] sm:max-w-[20ch] lg:max-w-none lg:text-[clamp(2.75rem,4.2vw,4.75rem)]">
             <motion.span
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.12 }}
+              transition={{ duration: 0.5 }}
+              className="block"
             >
-              Infrastructure
+              Trade the future
             </motion.span>
-          </span>
-        </h1>
+            <span className="text-gradient">
+              <motion.span
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.08 }}
+                className="block"
+              >
+                of events.
+              </motion.span>
+            </span>
+          </h1>
 
-        <HeroTyping />
+          <HeroTyping />
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.35 }}
-          className="mx-auto mt-8 max-w-xl text-[17px] leading-[1.65] tracking-[-0.01em] text-zinc-400 md:text-[18px]"
-        >
-          Creator-funded markets. AMM liquidity curves. Oracle-verified
-          settlement. All on Solana.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.5 }}
-          className="mt-10 flex flex-wrap justify-center gap-4"
-        >
-          <a
-            href="#launch"
-            className="group inline-flex items-center gap-2.5 rounded-xl bg-sky-400 px-8 py-4 text-[15px] font-semibold text-zinc-950 btn-glow transition-transform active:scale-[0.98]"
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.28 }}
+            className="mt-5 max-w-xl text-[15px] leading-[1.55] text-zinc-500 sm:mt-6 sm:text-[16px] sm:leading-relaxed md:text-[17px]"
           >
-            Launch App
-            <ArrowRight
-              size={16}
-              className="transition-transform group-hover:translate-x-0.5"
-            />
-          </a>
-          <a
-            href="#demo"
-            className="inline-flex items-center gap-2.5 rounded-xl border border-white/[0.12] bg-white/[0.03] px-8 py-4 text-[15px] font-medium text-white/75 transition hover:border-white/25 hover:bg-white/[0.06]"
-          >
-            Watch Demo
-          </a>
-        </motion.div>
+            Creator-funded liquidity protocol for decentralized outcome markets.
+            AMM depth, oracle settlement, non-custodial positions—all on Solana.
+          </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.82, ease: easeOut }}
-          className="mt-9 w-full max-w-2xl px-1 sm:max-w-3xl md:mt-11"
-        >
-          <div className="overflow-hidden rounded-lg border border-white/[0.065] bg-[rgba(255,255,255,0.02)] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-[8px] md:rounded-xl">
-            <div className="grid divide-y divide-white/[0.055] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-              {heroSpecPanels.map((spec, idx) => {
-                const SI = spec.icon;
-                return (
-                  <motion.div
-                    key={spec.label}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{
-                      duration: 0.35,
-                      delay: 0.92 + idx * 0.05,
-                      ease: easeOut,
-                    }}
-                    className="group flex items-start gap-2.5 px-3 py-2.5 transition-colors duration-200 sm:flex-col sm:gap-1.5 sm:px-3.5 sm:py-3 md:px-4 md:py-3 hover:bg-white/[0.02]"
-                  >
-                    <div className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-[6px] border border-white/[0.07] bg-black/25 sm:h-6 sm:w-6">
-                      <SI
-                        className="text-zinc-400 group-hover:text-zinc-300"
-                        size={14}
-                        strokeWidth={1.5}
-                        aria-hidden
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1 text-left">
-                      <p className="font-mono text-[13px] font-medium tabular-nums leading-none tracking-tight text-zinc-100 md:text-sm">
-                        {spec.value}
-                      </p>
-                      <p className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                        {spec.label}
-                      </p>
-                      <p className="mt-2 text-[11px] leading-[1.42] text-zinc-600 md:text-[11px]">
-                        {spec.sub}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.4 }}
+            className="mt-8 flex w-full max-w-md flex-col gap-3 sm:mt-10 sm:flex-row sm:flex-wrap sm:gap-4"
+          >
+            <a
+              href="#launch"
+              className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-sky-400 px-6 py-3.5 text-[15px] font-semibold text-zinc-950 btn-glow transition-transform active:scale-[0.98] sm:w-auto sm:px-8 sm:py-4"
+            >
+              Launch app
+              <ArrowRight
+                size={16}
+                className="transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </a>
+            <a
+              href="#demo"
+              className="inline-flex w-full items-center justify-center rounded-xl border border-[rgba(255,255,255,0.06)] bg-white/[0.02] px-6 py-3.5 text-[15px] font-medium text-white/80 transition hover:border-white/[0.12] hover:bg-white/[0.05] sm:w-auto sm:px-8 sm:py-4"
+            >
+              Watch demo
+            </a>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.55, ease: easeOut }}
+            className="mt-8 w-full max-w-xl sm:mt-10 lg:max-w-2xl"
+          >
+            <div className="overflow-hidden rounded-lg border border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.02)] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-[6px] sm:rounded-xl">
+              <div className="grid divide-y divide-white/[0.055] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                {heroSpecPanels.map((spec, idx) => {
+                  const SI = spec.icon;
+                  return (
+                    <motion.div
+                      key={spec.label}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{
+                        duration: 0.3,
+                        delay: 0.65 + idx * 0.05,
+                        ease: easeOut,
+                      }}
+                      className="group flex items-start gap-2.5 px-3 py-2.5 transition-colors duration-200 sm:flex-col sm:gap-1.5 sm:px-3 sm:py-3 md:px-4 hover:bg-white/[0.02]"
+                    >
+                      <div className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-[5px] border border-[rgba(255,255,255,0.06)] bg-black/30 sm:mx-auto sm:mt-0 sm:h-7 sm:w-7">
+                        <SI
+                          className="text-zinc-500 group-hover:text-zinc-300"
+                          size={13}
+                          strokeWidth={1.5}
+                          aria-hidden
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 sm:text-center">
+                        <p className="font-mono text-[12px] font-medium tabular-nums leading-none tracking-tight text-zinc-100 sm:text-[13px]">
+                          {spec.value}
+                        </p>
+                        <p className="mt-1 text-[8px] font-semibold uppercase tracking-[0.18em] text-zinc-500 sm:text-[9px]">
+                          {spec.label}
+                        </p>
+                        <p className="mt-1.5 text-[10px] leading-[1.4] text-zinc-600 sm:mt-2 sm:text-[11px] sm:leading-[1.42]">
+                          {spec.sub}
+                        </p>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
+
+        <HeroProtocolViz />
       </div>
 
       <div
-        className="hero-protocol-lane group relative z-10 mt-auto w-full shrink-0 cursor-default border-t border-white/[0.06] bg-black/50 py-3.5 backdrop-blur-lg select-none"
+        className="hero-protocol-lane group relative z-10 mt-auto w-full shrink-0 cursor-default border-t border-[rgba(255,255,255,0.06)] bg-black/55 py-3 backdrop-blur-md select-none sm:py-3.5"
         aria-hidden
       >
         <div className="lane-zone overflow-hidden">
@@ -295,21 +339,63 @@ function HeroSection() {
             {[...marqueeItems, ...marqueeItems].map((item, i) => (
               <span
                 key={`${item}-${i}`}
-                className="inline-flex shrink-0 items-center gap-5 px-7 md:px-9 font-mono text-[10px] font-medium uppercase tracking-[0.18em] text-zinc-500 transition-colors duration-500 [text-shadow:0_0_20px_rgba(248,250,252,0.055),0_0_48px_rgba(148,163,184,0.04)] group-hover:text-zinc-400"
+                className="inline-flex shrink-0 items-center gap-4 px-5 font-mono text-[9px] font-medium uppercase tracking-[0.18em] text-zinc-500 transition-colors duration-500 [text-shadow:0_0_16px_rgba(248,250,252,0.04)] group-hover:text-zinc-400 sm:gap-5 sm:px-7 md:px-9"
               >
                 <span
-                  className="hidden h-3 w-px shrink-0 bg-gradient-to-b from-transparent via-zinc-600/45 to-transparent sm:block sm:h-[11px]"
+                  className="hidden h-3 w-px shrink-0 bg-gradient-to-b from-transparent via-zinc-600/40 to-transparent sm:block sm:h-[11px]"
                   aria-hidden
                 />
-                <span aria-hidden className="h-[2px] w-[2px] shrink-0 rounded-full bg-zinc-500/55 sm:hidden" />
+                <span
+                  aria-hidden
+                  className="h-[2px] w-[2px] shrink-0 rounded-full bg-zinc-500/50 sm:hidden"
+                />
                 {item}
               </span>
             ))}
           </div>
         </div>
       </div>
-
     </section>
+  );
+}
+
+/* ── MANIFESTO ─────────────────────────────────────── */
+
+function ManifestoSection() {
+  return (
+    <ScrollDepthSection
+      id="manifesto"
+      className="border-y border-[rgba(255,255,255,0.06)] bg-[#030304] px-4 py-20 sm:px-6 md:py-28"
+    >
+      <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-16 lg:gap-y-8">
+        <motion.div {...fade()} className="max-w-xl lg:pt-1">
+          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.28em] text-zinc-500 sm:text-[11px] sm:tracking-[0.32em]">
+            Manifesto
+          </p>
+          <h2 className="text-[clamp(1.65rem,5vw,2.65rem)] font-bold leading-[1.08] tracking-[-0.04em] text-white">
+            Markets fail when liquidity depends on speculation.
+          </h2>
+        </motion.div>
+        <motion.div
+          {...fade(0.06)}
+          className="mt-10 space-y-5 text-[14px] leading-relaxed text-zinc-500 sm:space-y-6 sm:text-[15px] lg:mt-0"
+        >
+          <p className="text-white/75">Prediction systems today rely on:</p>
+          <ul className="list-none space-y-2.5 border-l border-[rgba(255,255,255,0.06)] pl-5 sm:space-y-3">
+            <li>Subsidies that evaporate</li>
+            <li>External market makers</li>
+            <li>Fragmented participation</li>
+          </ul>
+          <p className="font-medium text-white/88">
+            We believe markets should be capitalized at creation.
+          </p>
+          <p className="text-zinc-500">
+            Bitredict introduces creator-funded market formation—outcome pools
+            where depth compounds instead of decaying after launch hype.
+          </p>
+        </motion.div>
+      </div>
+    </ScrollDepthSection>
   );
 }
 
@@ -319,23 +405,23 @@ function ProblemSection() {
   const total = problemOutcomes.length;
 
   return (
-    <section
+    <ScrollDepthSection
       id="protocol"
-      className="bg-black px-6 pb-8 pt-28 md:pb-16 md:pt-32"
+      className="bg-black px-4 pb-10 pt-24 sm:px-6 md:pb-16 md:pt-32"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl text-left">
         <motion.div {...fade()} className="max-w-3xl">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.32em] text-hot/90">
+          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.28em] text-hot/90 sm:text-[11px] sm:tracking-[0.32em]">
             The Problem
           </p>
-          <h2 className="text-[clamp(2rem,4.5vw,3.75rem)] font-bold leading-[1.05] tracking-[-0.04em]">
+          <h2 className="text-[clamp(1.65rem,5.2vw,3.25rem)] font-bold leading-[1.06] tracking-[-0.04em]">
             Prediction markets are structurally broken.
           </h2>
         </motion.div>
 
         <motion.div
           {...fade(0.06)}
-          className="mt-10 max-w-2xl space-y-6 text-[15px] leading-relaxed text-white/50"
+          className="mt-8 max-w-2xl space-y-5 text-[14px] leading-relaxed text-white/50 sm:mt-10 sm:space-y-6 sm:text-[15px]"
         >
           <p className="text-white/70">
             Most prediction markets fail for the same reason:
@@ -345,7 +431,7 @@ function ProblemSection() {
               Liquidity is not native. It is subsidized.
             </span>
           </p>
-          <ul className="list-none space-y-2 border-l border-white/[0.1] pl-6">
+          <ul className="list-none space-y-2 border-l border-[rgba(255,255,255,0.06)] pl-5 sm:pl-6">
             <li>Creators have no capital at risk.</li>
             <li>Users have no pricing power.</li>
             <li>Markets collapse without incentives.</li>
@@ -399,7 +485,7 @@ function ProblemSection() {
 
         <motion.p
           {...fade()}
-          className="mx-auto mt-4 max-w-2xl text-center text-[clamp(1.15rem,2.2vw,1.45rem)] font-semibold leading-snug tracking-tight text-white/85 md:mt-8"
+          className="mt-8 max-w-2xl text-left text-[clamp(1.05rem,3.8vw,1.4rem)] font-semibold leading-snug tracking-tight text-white/85 sm:mt-10 md:mt-12"
         >
           Prediction markets are not a liquidity problem.{" "}
           <span className="text-gradient">They are a coordination problem.</span>
@@ -412,7 +498,7 @@ function ProblemSection() {
           We fix market formation at the protocol level.
         </motion.p>
       </div>
-    </section>
+    </ScrollDepthSection>
   );
 }
 
@@ -422,28 +508,28 @@ function SolutionSection() {
   const total = solutionMechanism.length;
 
   return (
-    <section
+    <ScrollDepthSection
       id="solution"
-      className="border-y border-white/[0.05] bg-[#040408] px-6 pb-12 pt-28 md:pb-20 md:pt-32"
+      className="border-y border-[rgba(255,255,255,0.06)] bg-[#040408] px-4 pb-12 pt-24 sm:px-6 md:pb-20 md:pt-32"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl text-left">
         <motion.div {...fade()} className="max-w-3xl">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.32em] text-neon/90">
+          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.28em] text-neon/90 sm:text-[11px] sm:tracking-[0.32em]">
             The Solution
           </p>
-          <h2 className="text-[clamp(2rem,4.5vw,3.65rem)] font-bold leading-[1.05] tracking-[-0.04em]">
+          <h2 className="text-[clamp(1.65rem,5vw,3.25rem)] font-bold leading-[1.06] tracking-[-0.04em]">
             Creator-Funded Liquidity Markets
           </h2>
         </motion.div>
 
         <motion.div
           {...fade(0.06)}
-          className="mt-10 max-w-2xl space-y-6 text-[15px] leading-relaxed text-white/50"
+          className="mt-8 max-w-2xl space-y-5 text-[14px] leading-relaxed text-white/50 sm:mt-10 sm:space-y-6 sm:text-[15px]"
         >
-          <p className="text-lg font-medium text-white/80">
+          <p className="text-base font-medium text-white/80 sm:text-lg">
             Bitredict introduces a new primitive:
           </p>
-          <p className="text-xl font-semibold tracking-tight text-white">
+          <p className="text-lg font-semibold tracking-tight text-white sm:text-xl">
             Markets are not created.{" "}
             <span className="text-gradient">They are funded.</span>
           </p>
@@ -463,13 +549,37 @@ function SolutionSection() {
           </ul>
         </motion.div>
 
+        <div className="relative my-12 sm:my-14 lg:my-20">
+          <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.95fr)] lg:items-center lg:gap-14 xl:gap-16">
+            <motion.div
+              {...fade(0.06)}
+              className="order-2 min-w-0 text-left lg:order-1"
+            >
+              <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-zinc-500 sm:text-[11px]">
+                Mechanism trace
+              </p>
+              <h3 className="mt-3 text-[clamp(1.15rem,3.5vw,1.65rem)] font-semibold leading-snug tracking-[-0.03em] text-white">
+                Capital rides a single rail
+              </h3>
+              <p className="mt-4 max-w-xl text-[14px] leading-relaxed text-zinc-500 sm:text-[15px]">
+                Each stage is a verifiable handoff: creators seed risk, the pool
+                quotes outcomes, LPs add depth, traders move price, then oracles
+                and PDAs lock settlement—no backstage custody.
+              </p>
+            </motion.div>
+            <div className="order-1 min-w-0 lg:order-2">
+              <SolutionLiquidityRail />
+            </div>
+          </div>
+        </div>
+
         <motion.p
           {...fade(0.08)}
-          className="mt-14 font-mono text-[11px] uppercase tracking-[0.28em] text-white/35"
+          className="mt-10 font-mono text-[10px] uppercase tracking-[0.28em] text-white/35 sm:mt-14 sm:text-[11px] sm:tracking-[0.32em]"
         >
           Core mechanism
         </motion.p>
-        <p className="mt-2 max-w-xl text-[14px] text-white/40">
+        <p className="mt-2 max-w-xl text-[13px] text-white/40 sm:text-[14px]">
           Five protocol guarantees, revealed in sequence.
         </p>
 
@@ -494,15 +604,17 @@ function SolutionSection() {
         </div>
 
         <motion.div {...fade()} className="mt-6 md:mt-10">
-          <p className="font-mono text-[11px] uppercase tracking-[0.28em] text-white/35">
+          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-white/35 sm:text-[11px]">
             Outcome
           </p>
-          <p className="mt-4 text-[14px] text-white/45">Markets that are:</p>
+          <p className="mt-4 text-[13px] text-white/45 sm:text-[14px]">
+            Markets that are:
+          </p>
           <div className="mt-5 flex flex-wrap gap-2">
             {solutionOutcomes.map((tag) => (
               <span
                 key={tag}
-                className="rounded-full border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-[12px] font-medium tracking-tight text-white/75"
+                className="rounded-full border border-[rgba(255,255,255,0.06)] bg-white/[0.04] px-3 py-1.5 text-[11px] font-medium tracking-tight text-white/75 sm:px-4 sm:py-2 sm:text-[12px]"
               >
                 {tag}
               </span>
@@ -512,13 +624,13 @@ function SolutionSection() {
 
         <motion.p
           {...fade(0.06)}
-          className="mt-14 max-w-3xl border border-white/[0.08] bg-white/[0.025] px-6 py-5 text-[clamp(1.05rem,2vw,1.35rem)] font-semibold leading-snug tracking-[-0.02em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+          className="mt-10 max-w-3xl border border-[rgba(255,255,255,0.06)] bg-white/[0.025] px-5 py-4 text-[clamp(1rem,3.5vw,1.28rem)] font-semibold leading-snug tracking-[-0.02em] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] sm:mt-14 sm:px-6 sm:py-5"
         >
           We turn prediction markets into{" "}
           <span className="text-gradient">capitalized liquidity systems.</span>
         </motion.p>
       </div>
-    </section>
+    </ScrollDepthSection>
   );
 }
 
@@ -543,52 +655,61 @@ function TerminalSection() {
   const visibleLines = visibleText.split("\n");
 
   return (
-    <section id="demo" className="bg-black px-6 py-24 pt-28 md:py-32 md:pt-32">
-      <div className="mx-auto w-full max-w-4xl">
-        <motion.div {...fade()} className="mb-12 text-center">
-          <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.32em] text-cyan">
-            Live Demo
-          </p>
-          <h2 className="text-[clamp(1.85rem,3.8vw,2.75rem)] font-bold tracking-[-0.04em]">
-            Watch a market come to life
-          </h2>
-        </motion.div>
+    <ScrollDepthSection
+      id="demo"
+      className="bg-black px-4 py-20 pt-24 sm:px-6 md:py-32 md:pt-32"
+    >
+      <div className="mx-auto w-full max-w-6xl">
+        <div className="lg:grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-10 xl:gap-14">
+          <motion.div {...fade()} className="mb-10 max-w-md text-left lg:mb-0 lg:pt-4">
+            <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.28em] text-cyan sm:text-[11px] sm:tracking-[0.32em]">
+              Live Demo
+            </p>
+            <h2 className="text-[clamp(1.55rem,4.5vw,2.65rem)] font-bold leading-[1.08] tracking-[-0.04em]">
+              Watch a market come to life
+            </h2>
+            <p className="mt-4 text-[13px] leading-relaxed text-zinc-500 sm:text-[14px]">
+              Typed trace of pool creation—same mental model as the CLI you ship
+              to operators.
+            </p>
+          </motion.div>
 
-        <motion.div {...fade(0.08)} ref={ref} className="relative">
-          <div className="absolute -inset-6 rounded-3xl bg-cyan/[0.04] blur-3xl" />
-          <div className="gradient-border relative rounded-2xl">
-            <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[#070708] shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_20px_56px_-36px_rgba(0,0,0,0.85)]">
-              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/[0.08] to-transparent" />
-              <MacTitleBar
-                uppercase={false}
-                titleClassName="text-[11px] tracking-[0.04em] text-white/25 md:text-[12px]"
-                title="bitredict — solana-mainnet"
-              />
-              <div className="min-h-[280px] bg-[#08080c] p-6 font-mono text-[12px] leading-relaxed md:min-h-[300px] md:text-[13px]">
-                {visibleLines.map((line, i) => {
-                  const meta = terminalLines[i];
-                  return (
-                    <div key={i} className={meta?.color ?? "text-white/45"}>
-                      {line}
-                      {i === visibleLines.length - 1 &&
-                        progress < allText.length && (
-                          <span className="ml-0.5 inline-block h-4 w-[7px] translate-y-[2px] bg-cyan animate-blink" />
-                        )}
+          <motion.div {...fade(0.08)} ref={ref} className="relative min-w-0">
+            <div className="absolute -inset-4 rounded-3xl bg-cyan/[0.02] blur-2xl sm:-inset-6 sm:blur-3xl" />
+            <div className="gradient-border relative rounded-xl sm:rounded-2xl">
+              <div className="overflow-hidden rounded-xl border border-[rgba(255,255,255,0.06)] bg-[#070708] shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_16px_48px_-32px_rgba(0,0,0,0.82)] sm:rounded-2xl">
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+                <MacTitleBar
+                  uppercase={false}
+                  titleClassName="text-[10px] tracking-[0.04em] text-white/25 sm:text-[11px] md:text-[12px]"
+                  title="bitredict — solana-mainnet"
+                />
+                <div className="min-h-[220px] overflow-x-auto bg-[#08080c] p-4 font-mono text-[11px] leading-relaxed sm:min-h-[260px] sm:p-5 sm:text-[12px] md:min-h-[280px] md:p-6 md:text-[13px]">
+                  {visibleLines.map((line, i) => {
+                    const meta = terminalLines[i];
+                    return (
+                      <div key={i} className={meta?.color ?? "text-white/45"}>
+                        {line}
+                        {i === visibleLines.length - 1 &&
+                          progress < allText.length && (
+                            <span className="ml-0.5 inline-block h-3.5 w-[6px] translate-y-[2px] bg-cyan/90 animate-blink sm:h-4 sm:w-[7px]" />
+                          )}
+                      </div>
+                    );
+                  })}
+                  {progress >= allText.length && (
+                    <div className="mt-1 text-white/45">
+                      ${" "}
+                      <span className="inline-block h-3.5 w-[6px] translate-y-[2px] bg-cyan/50 animate-blink sm:h-4 sm:w-[7px]" />
                     </div>
-                  );
-                })}
-                {progress >= allText.length && (
-                  <div className="mt-1 text-white/45">
-                    ${" "}
-                    <span className="inline-block h-4 w-[7px] translate-y-[2px] bg-cyan/50 animate-blink" />
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
-    </section>
+    </ScrollDepthSection>
   );
 }
 
@@ -596,12 +717,12 @@ function TerminalSection() {
 
 function FlowSection() {
   return (
-    <section
+    <ScrollDepthSection
       id="flow"
-      className="border-y border-white/[0.05] bg-white/[0.012] px-6 py-24 md:py-28"
+      className="border-y border-[rgba(255,255,255,0.06)] bg-white/[0.012] px-4 py-20 sm:px-6 md:py-28"
     >
       <div className="mx-auto max-w-6xl">
-        <motion.div {...fade()} className="max-w-xl">
+        <motion.div {...fade()} className="max-w-xl text-left">
           <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.32em] text-cyan">
             Flow
           </p>
@@ -609,9 +730,9 @@ function FlowSection() {
             From idea to tradable market in seconds
           </h2>
         </motion.div>
-        <div className="relative mt-14 grid gap-8 md:grid-cols-4">
+        <div className="relative mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:mt-14 lg:grid-cols-4 lg:gap-8">
           <div
-            className="absolute top-[34px] left-0 right-0 hidden h-px bg-gradient-to-r from-transparent via-white/12 to-transparent md:block"
+            className="absolute top-[34px] left-0 right-0 hidden h-px bg-gradient-to-r from-transparent via-white/12 to-transparent lg:block"
             aria-hidden
           />
           {flowSteps.map((s, i) => (
@@ -640,7 +761,7 @@ function FlowSection() {
           ))}
         </div>
       </div>
-    </section>
+    </ScrollDepthSection>
   );
 }
 
@@ -650,9 +771,9 @@ function FeaturesSection() {
   const total = features.length;
 
   return (
-    <section
+    <ScrollDepthSection
       id="features"
-      className="bg-black px-6 pb-10 pt-28 md:pb-16 md:pt-32"
+      className="bg-black px-4 pb-10 pt-24 sm:px-6 md:pb-16 md:pt-32"
     >
       <div className="mx-auto max-w-6xl">
         <motion.div {...fade()} className="max-w-2xl">
@@ -702,7 +823,7 @@ function FeaturesSection() {
           </StackingDeck>
         </div>
       </div>
-    </section>
+    </ScrollDepthSection>
   );
 }
 
@@ -713,12 +834,11 @@ function MetricsSection() {
   const inView = useInView(sectionRef, { once: true, amount: 0.12 });
 
   return (
-    <section
+    <ScrollDepthSection
       id="metrics"
-      ref={sectionRef}
-      className="border-y border-white/[0.045] bg-[rgba(255,255,255,0.01)] px-5 py-24 sm:px-6 md:py-28 md:pt-32"
+      className="border-y border-[rgba(255,255,255,0.06)] bg-[rgba(255,255,255,0.01)] px-4 py-20 sm:px-6 md:py-28 md:pt-32"
     >
-      <div className="mx-auto max-w-6xl">
+      <div ref={sectionRef} className="mx-auto max-w-6xl">
         <motion.div {...fade()} className="mb-2 max-w-xl">
           <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.32em] text-zinc-500">
             Technical specs
@@ -738,7 +858,7 @@ function MetricsSection() {
           ))}
         </div>
       </div>
-    </section>
+    </ScrollDepthSection>
   );
 }
 
@@ -796,9 +916,9 @@ function MetricStatCard({
 
 function InfraSection() {
   return (
-    <section
+    <ScrollDepthSection
       id="infrastructure"
-      className="bg-black px-6 py-24 md:py-28"
+      className="bg-black px-4 py-20 sm:px-6 md:py-28"
     >
       <div className="mx-auto max-w-6xl">
         <motion.div {...fade()} className="max-w-xl">
@@ -863,7 +983,7 @@ function InfraSection() {
           </motion.div>
         </div>
       </div>
-    </section>
+    </ScrollDepthSection>
   );
 }
 
@@ -1070,6 +1190,7 @@ export function LandingPage() {
       <MouseSpotlight />
       <Navbar />
       <HeroSection />
+      <ManifestoSection />
       <ProblemSection />
       <SolutionSection />
       <TerminalSection />

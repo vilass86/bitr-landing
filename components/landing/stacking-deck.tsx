@@ -8,9 +8,9 @@ const easePro = [0.22, 1, 0.36, 1] as const;
 
 const spacing = {
   editorial:
-    "mb-[min(72svh,calc(100svh-6.25rem))] max-md:mb-[min(78svh,calc(100svh-5.25rem))]",
+    "mb-[min(52svh,calc(100svh-5.5rem))] md:mb-[min(72svh,calc(100svh-6.25rem))]",
   rhythm:
-    "mb-[min(58svh,calc(100svh-5.75rem))] max-md:mb-[min(64svh,calc(100svh-4.75rem))]",
+    "mb-[min(42svh,calc(100svh-5.25rem))] md:mb-[min(58svh,calc(100svh-5.75rem))]",
 } as const;
 
 export type DeckSpacing = keyof typeof spacing;
@@ -19,7 +19,7 @@ export function StackingDeck({
   children,
   spacingVariant = "editorial",
   className = "",
-  stickyTop = "top-[5.75rem] md:top-[6.75rem]",
+  stickyTop = "top-[4.75rem] sm:top-[5.5rem] md:top-[6.75rem]",
 }: {
   children: React.ReactNode;
   spacingVariant?: DeckSpacing;

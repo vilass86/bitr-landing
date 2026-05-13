@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 
 const heroTypingTexts = [
-  "Trade outcomes, not opinions.",
-  "Creators fund market liquidity.",
-  "Prediction becomes a market primitive.",
+  "CREATORS FUND LIQUIDITY",
+  "USERS TRADE OUTCOMES",
+  "MARKETS SCALE ONCHAIN",
+  "PREDICTION BECOMES INFRASTRUCTURE",
 ];
 
 export function HeroTyping() {
@@ -42,9 +43,9 @@ export function HeroTyping() {
   const line = heroTypingTexts[index].slice(0, subIndex);
 
   return (
-    <h2 className="mx-auto mt-8 min-h-[2.5rem] max-w-xl font-mono text-[clamp(1.05rem,2.5vw,1.45rem)] font-medium leading-snug tracking-tight text-zinc-300 md:min-h-[2.75rem]">
+    <h2 className="mt-6 min-h-[2.75rem] w-full max-w-xl font-mono text-[clamp(0.82rem,3.8vw,1.15rem)] font-semibold uppercase leading-snug tracking-[0.12em] text-zinc-300 sm:mt-8 sm:min-h-[3rem] sm:tracking-[0.14em] md:text-[clamp(0.95rem,1.35vw,1.2rem)]">
       <span className="text-zinc-200">{line}</span>
-      <span className="text-zinc-400 animate-blink">|</span>
+      <span className="text-zinc-500 animate-blink">|</span>
     </h2>
   );
 }
